@@ -71,7 +71,7 @@ python score_test.py ground_truth.csv results_test/apneas.csv
 **2. בזמן אמת עם ה-ESP32:**
 ```bash
 python mic_check.py                              # קודם בודקים את המיקרופון (להגדיר PORT בתוך הקובץ)
-python snore_monitor.py --port COM5 --out night1 # Linux/Mac: --port /dev/ttyUSB0
+python snore_monitor.py --port COM3 --out night1 # Linux/Mac: --port /dev/ttyUSB0
 ```
 
 **3. בזמן אמת עם מיקרופון המחשב (בלי ESP32):**
