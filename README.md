@@ -1,24 +1,24 @@
-# Acoustic sleep-apnea screening with ESP32
+# סינון אקוסטי של דום נשימה בשינה עם ESP32
 
-A school research project that listens to breathing and snoring sounds during sleep
-and flags **suspected** breathing pauses (apneas).
+פרויקט מחקר בית-ספרי שמאזין לקולות נשימה ונחירה בזמן השינה
+ומסמן הפסקות נשימה **חשודות** (דום נשימה, אפניאה).
 
-> ⚠️ **Not a medical device.** The "index" it reports is an acoustic estimate, not a medical AHI.
-> Anyone worried about sleep apnea should see a doctor.
+> ⚠️ **זה לא מכשיר רפואי.** ה"מדד" שהמערכת מציגה הוא הערכה אקוסטית בלבד, ולא מדד AHI רפואי.
+> מי שחושש שיש לו דום נשימה בשינה צריך לפנות לרופא.
 
-![Example night](example_night_plot.png)
+![דוגמה ללילה](example_night_plot.png)
 
-## How it works
+## איך זה עובד
 
-1. An **INMP441** I2S microphone on an **ESP32** streams 16 kHz / 16-bit audio to the PC over USB serial.
-2. `snore_monitor.py` splits the audio into 50 ms frames and tracks loudness against the background-noise floor.
-3. Sounds louder than the floor become *events*; loud, low-frequency events (< 800 Hz) are *snores*.
-4. A silence of 10–90 s after regular breathing, ended by a clearly louder or longer recovery breath, is counted as a *suspected apnea*.
-5. The result is a CSV of events, a CSV of suspected apneas, a summary and a plot of the night.
+1. מיקרופון I2S מדגם **INMP441** המחובר ל-**ESP32** שולח שמע ב-16 kHz / 16 ביט למחשב דרך USB טורי.
+2. הסקריפט `snore_monitor.py` מחלק את השמע למסגרות של 50 מילישניות ועוקב אחרי עוצמת הקול ביחס לרמת רעש הרקע.
+3. קולות חזקים מרעש הרקע הופכים ל*אירועים*; אירועים חזקים בתדר נמוך (מתחת ל-800 Hz) נחשבים ל*נחירות*.
+4. שקט של 10–90 שניות אחרי נשימה סדירה, שמסתיים בנשימת התאוששות חזקה או ארוכה בבירור, נספר כ*דום נשימה חשוד*.
+5. התוצאה: קובץ CSV של אירועים, קובץ CSV של דומי נשימה חשודים, סיכום וגרף של הלילה.
 
-Details of the algorithm are in the docstring at the top of `snore_monitor.py`.
+פירוט האלגוריתם נמצא בתיעוד (docstring) שבראש הקובץ `snore_monitor.py`.
 
-## Hardware
+## חומרה
 
 | INMP441 | ESP32   |
 |---------|---------|
@@ -29,60 +29,60 @@ Details of the algorithm are in the docstring at the top of `snore_monitor.py`.
 | SD      | GPIO 32 |
 | L/R     | GND     |
 
-Upload `esp32_mic_stream/esp32_mic_stream.ino` with the Arduino IDE (Arduino-ESP32 core 2.x / 3.x).
-Close the Arduino Serial Monitor before running the Python scripts — it blocks the port.
+יש לצרוב את `esp32_mic_stream/esp32_mic_stream.ino` בעזרת Arduino IDE (ליבת Arduino-ESP32 גרסה 2.x / 3.x).
+סגרו את ה-Serial Monitor של Arduino לפני הרצת סקריפטי הפייתון — הוא תופס את הפורט.
 
-## Project structure
+## מבנה הפרויקט
 
-| File | What it does |
-|------|--------------|
-| `esp32_mic_stream/esp32_mic_stream.ino` | ESP32 firmware: INMP441 mic → USB serial (16 kHz, 16-bit) |
-| `snore_monitor.py` | Main analysis: live (ESP32 or laptop mic) or offline WAV |
-| `make_test_audio.py` | Builds a synthetic night with known apneas (+ `ground_truth.csv`) |
-| `score_test.py` | Compares detections with the ground truth |
-| `quick_test.py` | 30-second guided live test (snore, hold breath, loud snore) |
-| `spectrum_plot.py` | Spectrogram, spectra and loudness-vs-noise graphs of a recording |
-| `mic_check.py` | Quick check that the ESP32 + mic are sending sound |
-| `control_panel.py` | One menu to run every stage (open in IDLE, press F5) |
-| `run_demo.py` | Runs the whole no-hardware demo in one go |
-| `setup_windows.bat` | Windows setup: creates `.venv` and installs the libraries |
-| `example_night_plot.png` | Example output |
+| קובץ | מה הוא עושה |
+|------|-------------|
+| `esp32_mic_stream/esp32_mic_stream.ino` | קושחת ה-ESP32: מיקרופון INMP441 ← USB טורי (16 kHz, 16 ביט) |
+| `snore_monitor.py` | הניתוח הראשי: בזמן אמת (ESP32 או מיקרופון המחשב) או מקובץ WAV |
+| `make_test_audio.py` | יוצר לילה סינתטי עם דומי נשימה ידועים (וגם `ground_truth.csv`) |
+| `score_test.py` | משווה את הזיהויים לאמת הידועה (ground truth) |
+| `quick_test.py` | בדיקה חיה מודרכת של 30 שניות (נחירה, עצירת נשימה, נחירה חזקה) |
+| `spectrum_plot.py` | ספקטרוגרמה, ספקטרום וגרפים של עוצמה מול רעש עבור הקלטה |
+| `mic_check.py` | בדיקה מהירה שה-ESP32 והמיקרופון שולחים קול |
+| `control_panel.py` | תפריט אחד להרצת כל השלבים (לפתוח ב-IDLE וללחוץ F5) |
+| `run_demo.py` | מריץ את כל ההדגמה ללא חומרה בפעם אחת |
+| `setup_windows.bat` | התקנה ב-Windows: יוצר `.venv` ומתקין את הספריות |
+| `example_night_plot.png` | דוגמה לפלט |
 
-## Setup
+## התקנה
 
-**Windows:** double-click `setup_windows.bat`.
+**Windows:** לחיצה כפולה על `setup_windows.bat`.
 
-**Any OS (manual):**
+**כל מערכת הפעלה (ידנית):**
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Usage
+## שימוש
 
-**1. Test without hardware** (or just run `python run_demo.py`):
+**1. בדיקה ללא חומרה** (או פשוט להריץ `python run_demo.py`):
 ```bash
 python make_test_audio.py --minutes 20 --apneas 12
 python snore_monitor.py --wav test_night.wav --out results_test
 python score_test.py ground_truth.csv results_test/apneas.csv
 ```
 
-**2. Live with the ESP32:**
+**2. בזמן אמת עם ה-ESP32:**
 ```bash
-python mic_check.py                              # check the mic first (set PORT inside)
+python mic_check.py                              # קודם בודקים את המיקרופון (להגדיר PORT בתוך הקובץ)
 python snore_monitor.py --port COM5 --out night1 # Linux/Mac: --port /dev/ttyUSB0
 ```
 
-**3. Live with the laptop mic (no ESP32):**
+**3. בזמן אמת עם מיקרופון המחשב (בלי ESP32):**
 ```bash
 python snore_monitor.py --mic --out night1
 ```
 
-**4. Detailed graphs of a recording:**
+**4. גרפים מפורטים של הקלטה:**
 ```bash
 python spectrum_plot.py night1/recording.wav --out night1
 ```
 
-Outputs in the `--out` folder: `recording.wav`, `events.csv`, `apneas.csv`, `summary.txt`, `night_plot.png`.
-Recordings and results are not stored in the repository (see `.gitignore`).
+הקבצים שנוצרים בתיקיית `--out`: `recording.wav`, `events.csv`, `apneas.csv`, `summary.txt`, `night_plot.png`.
+ההקלטות והתוצאות לא נשמרות במאגר (ראו `.gitignore`).
