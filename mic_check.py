@@ -10,7 +10,7 @@ import time
 import numpy as np
 import serial
 
-PORT = "COM5"          # <-- change to your port
+PORT = "COM3"          # <-- change to your port
 BAUD = 921600
 
 

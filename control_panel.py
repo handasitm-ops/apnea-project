@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 sys.path.insert(0, HERE)
 
-PORT = "COM5"          # <-- default port; option 9 changes it while running
+PORT = "COM3"          # <-- default port; option 9 changes it while running
 LAST_OUT = "results_test"
 
 
