@@ -6,7 +6,8 @@ snore_pause_test.py - end-to-end test: speakers -> microphones -> analysis.
   python snore_pause_test\\snore_pause_test.py --port COM4
 
 What it does (30 s, keep the room quiet and put the INMP441 next to the speaker):
-  1. builds a test file: 3 snores -> ~15 s silence (breathing pause) ->
+  1. builds a test file: 2 s room noise (lead-in, so the detector learns the
+     noise floor), then 3 snores -> ~15 s silence (breathing pause) ->
      loud recovery snore -> snoring again
   2. plays it on the laptop speakers while recording, at the same time,
      the laptop microphone AND the ESP32 + INMP441
@@ -40,6 +41,7 @@ from make_test_audio import snore, bandnoise   # noqa: E402  (project snore synt
 
 SR = 16000
 DUR = 30.0
+LEAD = 2.0                  # room-noise lead-in, so the noise floor is learned before the test
 P0, P1 = 7.7, 23.0          # the true breathing pause in the test file [s]
 OUT = None                  # set in main()
 PORT = None
@@ -47,7 +49,7 @@ PORT = None
 
 # ---------- 1. build the file ----------
 def build():
-    x = 0.003 * bandnoise(int(DUR * SR), 50, 6000)            # quiet room
+    x = 0.003 * bandnoise(int((LEAD + DUR) * SR), 50, 6000)   # quiet room (+ lead-in)
     plan = [  # (start s, length s, loudness)
         (1.0, 1.1, 0.30), (3.8, 1.0, 0.28), (6.6, 1.1, 0.32),  # snoring
         # 7.7 .. 23.0 : silence = breathing pause (~15 s)
@@ -56,7 +58,7 @@ def build():
     ]
     for t0, d, loud in plan:
         s = snore(d, loud)
-        i = int(t0 * SR)
+        i = int((t0 + LEAD) * SR)
         x[i:i + len(s)] += s
     pcm = np.clip(x * 32767, -32768, 32767).astype(np.int16)
     write_wav(os.path.join(OUT, "test_snore_pause.wav"), pcm)
@@ -70,6 +72,31 @@ def write_wav(path, pcm):
 
 
 # ---------- 2. play + record both mics ----------
+def open_laptop_mic(sd, callback):
+    """Open the laptop microphone WITHOUT Windows sound processing if possible.
+
+    The normal Windows path applies echo cancellation (it deletes what the laptop
+    itself plays on its speakers) and noise suppression (it deletes non-speech
+    sounds such as snores), so the recording comes out almost all zeros.
+    WASAPI exclusive mode reads the raw microphone instead."""
+    try:
+        api = next(i for i, h in enumerate(sd.query_hostapis()) if "WASAPI" in h["name"])
+        dev = sd.query_hostapis(api)["default_input_device"]
+        info = sd.query_devices(dev)
+        sr = int(info["default_samplerate"])
+        st = sd.InputStream(device=dev, samplerate=sr, channels=min(2, info["max_input_channels"]),
+                            dtype="int16", callback=callback,
+                            extra_settings=sd.WasapiSettings(exclusive=True))
+        print(f"Laptop mic: raw (WASAPI exclusive, {sr} Hz, no Windows processing)")
+        return st, sr
+    except Exception as e:
+        print(f"Laptop mic: raw mode not available ({e}); using the Windows default path,"
+              " which may cancel sound played by the laptop itself")
+        return sd.InputStream(samplerate=SR, channels=1, dtype="int16", blocksize=800,
+                              callback=callback), SR
+
+
+
 def record(pcm):
     import serial
     import sounddevice as sd
@@ -103,24 +130,32 @@ def record(pcm):
     def mic_cb(indata, frames, t, status):
         mic.append(indata[:, 0].copy())
 
+    mic_stream, mic_sr = open_laptop_mic(sd, mic_cb)
     th = threading.Thread(target=esp_reader, daemon=True)
     th.start()
-    with sd.InputStream(samplerate=SR, channels=1, dtype="int16", blocksize=800, callback=mic_cb):
+    with mic_stream:
         time.sleep(1.5)                                       # let both streams settle
         if err:
             print(f"Could not open {PORT}: {err[0]}")
             print("Check the port (control_panel option 9) and close the Arduino IDE.")
         n_esp0 = sum(len(b) for b in esp)
         n_mic0 = sum(len(b) for b in mic)
-        print(f"Playing 30 s on the speakers, recording laptop mic + ESP32 ({PORT})...", flush=True)
+        print(f"Playing {LEAD + DUR:.0f} s on the speakers, recording laptop mic + ESP32 ({PORT})...", flush=True)
         sd.play(pcm, SR)
         sd.wait()
         time.sleep(1.0)
     stop.set(); th.join(2)
 
-    n = int(DUR * SR)
+    n = int((LEAD + DUR) * SR)
     e = np.concatenate(esp)[n_esp0:n_esp0 + n] if esp else np.zeros(0, np.int16)
-    m = np.concatenate(mic)[n_mic0:n_mic0 + n] if mic else np.zeros(0, np.int16)
+    m = np.zeros(0, np.int16)
+    if mic:
+        m = np.concatenate(mic)[n_mic0:n_mic0 + int((LEAD + DUR) * mic_sr)]
+        if mic_sr != SR:                                      # e.g. 48 kHz raw -> 16 kHz
+            from scipy.signal import resample_poly
+            g = np.gcd(SR, mic_sr)
+            m = np.clip(resample_poly(m.astype(np.float32), SR // g, mic_sr // g),
+                        -32768, 32767).astype(np.int16)
     print(f"ESP32 samples: {len(e)}  laptop-mic samples: {len(m)}  (expected {n})")
     write_wav(os.path.join(OUT, "rec_esp32.wav"), e)
     write_wav(os.path.join(OUT, "rec_laptop_mic.wav"), m)
@@ -128,12 +163,21 @@ def record(pcm):
 
 
 # ---------- 3. analyse ----------
+class _Analyzer(sm.Analyzer):
+    def plot(self, path):        # we draw our own comparison figure instead
+        pass
+
+
 def analyse(pcm, name):
-    sm.Analyzer.plot = lambda self, path: None                # we draw our own figure
-    an = sm.Analyzer()
+    an = _Analyzer()
     for i in range(0, len(pcm), SR):
         an.ingest(pcm[i:i + SR])
     an.finish()
+    # times relative to the start of the test (after the lead-in)
+    an.env_t = [t - LEAD for t in an.env_t]
+    for row in an.events + an.apneas:
+        row["start"] = round(row["start"] - LEAD, 2)
+        row["end"] = round(row["end"] - LEAD, 2)
     s = an.save(os.path.join(OUT, "analysis_" + name))
     print(f"\n[{name}] events={s['sound_events']} snores={s['snore_events']} "
           f"pauses={s['pauses_total']} suspected_apneas={s['suspected_apneas']}")

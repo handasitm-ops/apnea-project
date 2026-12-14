@@ -88,6 +88,8 @@ MENU = f"""
    5  Microphone check (live level bar)       [Ctrl+C to stop]
    6  Record and analyse live from the ESP32  [Ctrl+C to stop]
    7  Analyse an existing WAV recording
+   T  Speaker test (30 s): play snore -> pause -> snore on the speakers,
+      record laptop mic + ESP32, compare (put the mic next to the speaker)
  Quick 30-second live test (snore -> hold breath -> LOUD snore):
    Q  with the laptop microphone
    E  with the ESP32
@@ -147,6 +149,11 @@ def main():
                 continue
             LAST_OUT = new_out("analysis")
             run_script("snore_monitor.py", ["--wav", path, "--out", LAST_OUT])
+        elif choice == "T":
+            LAST_OUT = os.path.join("snore_pause_test", new_out("results"))
+            print(" Keep the room quiet for 30 seconds.")
+            run_script(os.path.join("snore_pause_test", "snore_pause_test.py"),
+                       ["--port", PORT, "--out", LAST_OUT])
         elif choice in ("Q", "E"):
             LAST_OUT = "quick_test_results"
             args = ["--out", LAST_OUT] + (["--port", PORT] if choice == "E" else [])
