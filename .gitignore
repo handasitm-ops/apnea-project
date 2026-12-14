@@ -1,0 +1,40 @@
+# ---------- Python ----------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------- Recordings and generated results ----------
+# (large, and can be rebuilt with make_test_audio.py / snore_monitor.py)
+*.wav
+results*/
+quick_test_results/
+night*/
+ground_truth.csv
+# keep the example plot shown in the README
+!example_night_plot.png
+
+# ---------- Local files ----------
+# setup log contains paths from this computer
+setup_log.txt
+*.log
+
+# ---------- Editors / IDE ----------
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# ---------- Arduino build output ----------
+build/
+*.bin
+*.elf
+
+# ---------- OS / OneDrive ----------
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
