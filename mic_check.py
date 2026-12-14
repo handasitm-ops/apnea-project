@@ -2,7 +2,7 @@
 mic_check.py - quick check that the ESP32 + INMP441 are sending sound.
 
 1. Close the Arduino IDE (it blocks the port).
-2. Set PORT below to your port (e.g. "COM5"), open this file in IDLE, press F5.
+2. Set PORT below to your port (e.g. "COM3"), open this file in IDLE, press F5.
 3. Talk, clap or breathe near the mic: the bar should jump. Ctrl+C to stop.
 """
 import time

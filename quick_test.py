@@ -3,7 +3,7 @@
 quick_test.py - a 30-second live test of the apnea detector (instead of a 20-minute night).
 
   python quick_test.py                # laptop microphone
-  python quick_test.py --port COM5    # ESP32 + INMP441
+  python quick_test.py --port COM3    # ESP32 + INMP441
   python quick_test.py --synthetic    # no microphone: builds a 30 s file and analyses it
 
 The screen tells you what to do, second by second:
@@ -169,7 +169,7 @@ def make_synthetic(path):
 def main():
     p = argparse.ArgumentParser(description="30-second test of the apnea detector")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--port", help="ESP32 serial port, e.g. COM5 (default: laptop mic)")
+    g.add_argument("--port", help="ESP32 serial port, e.g. COM3 (default: laptop mic)")
     g.add_argument("--synthetic", action="store_true", help="no mic: build and analyse a 30 s file")
     p.add_argument("--out", default="quick_test_results", help="output folder")
     a = p.parse_args()

@@ -3,7 +3,7 @@
 snore_monitor.py - detect suspected apnea events from sleep sounds.
 
 Three input modes:
-  python snore_monitor.py --port COM5           # live from ESP32 (Windows)
+  python snore_monitor.py --port COM3           # live from ESP32 (Windows)
   python snore_monitor.py --port /dev/ttyUSB0   # live from ESP32 (Linux/Mac)
   python snore_monitor.py --mic                 # live from the laptop mic (demo backup)
   python snore_monitor.py --wav night.wav       # offline analysis of a recording
@@ -348,7 +348,7 @@ def run_mic(an, wavw, minutes):
 def main():
     p = argparse.ArgumentParser(description="Acoustic sleep-apnea screening (school project)")
     g = p.add_mutually_exclusive_group(required=True)
-    g.add_argument("--port", help="serial port of the ESP32, e.g. COM5 or /dev/ttyUSB0")
+    g.add_argument("--port", help="serial port of the ESP32, e.g. COM3 or /dev/ttyUSB0")
     g.add_argument("--mic", action="store_true", help="use the computer microphone")
     g.add_argument("--wav", help="analyse a 16-bit WAV file")
     p.add_argument("--out", default="results", help="output folder")
