@@ -1,0 +1,11 @@
+hours_analysed: 0.01
+sound_events: 7
+snore_events: 1
+snore_share: 0.14
+pauses_total: 0
+suspected_apneas: 0
+acoustic_apnea_index_per_hour: 0.0
+index_category: normal range (<5/h)
+longest_pause_s: 0
+
+Acoustic estimate for a school project. Not a medical diagnosis.

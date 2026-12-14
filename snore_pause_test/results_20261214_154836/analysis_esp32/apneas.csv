@@ -1,0 +1,2 @@
+start,end,duration,recovery_louder_db,recovery_dur_ratio,snoring_before,type
+8.25,23.65,15.4,3.2,2.15,False,suspected_apnea
