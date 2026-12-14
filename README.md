@@ -46,6 +46,8 @@
 | `control_panel.py` | תפריט אחד להרצת כל השלבים (לפתוח ב-IDLE וללחוץ F5) |
 | `run_demo.py` | מריץ את כל ההדגמה ללא חומרה בפעם אחת |
 | `setup_windows.bat` | התקנה ב-Windows: יוצר `.venv` ומתקין את הספריות |
+| `snore_pause_test/snore_pause_test.py` | בדיקה מקצה לקצה: מנגן ברמקולים נחירות ← הפסקה ← נחירות, מקליט במקביל ממיקרופון המחשב ומה-ESP32, ומשרטט גרף השוואה |
+| `snore_pause_test/comparison_*.png` | תוצאות ארבע הרצות של הבדיקה (ברביעית ה-ESP32 זיהה את דום הנשימה) |
 | `example_night_plot.png` | דוגמה לפלט |
 
 ## התקנה
@@ -83,6 +85,17 @@ python snore_monitor.py --mic --out night1
 ```bash
 python spectrum_plot.py night1/recording.wav --out night1
 ```
+
+**5. בדיקה מקצה לקצה: רמקול ← מיקרופון ← ESP32 ← ניתוח (30 שניות):**
+```bash
+python snore_pause_test/snore_pause_test.py              # ברירת מחדל: COM3
+python snore_pause_test/snore_pause_test.py --port COM4
+```
+המחשב מנגן 3 נחירות, אחריהן כ-15 שניות של שקט (הפסקת נשימה) ונחירת התאוששות חזקה,
+ומקליט באותו זמן ממיקרופון המחשב ומה-ESP32. בסוף נפתח `comparison.png` עם שורה לכל מקור.
+המספר `r` בכותרת מראה עד כמה ההקלטה עוקבת אחרי הקובץ שהתנגן (1.00 = זהה, 0 = אין קשר).
+כדי שזה יעבוד: החדר שקט, ומיקרופון ה-INMP441 צמוד לרמקול של המחשב.
+התוצאות נשמרות ב-`snore_pause_test/results_<תאריך_שעה>/`.
 
 הקבצים שנוצרים בתיקיית `--out`: `recording.wav`, `events.csv`, `apneas.csv`, `summary.txt`, `night_plot.png`.
 ההקלטות והתוצאות לא נשמרות במאגר (ראו `.gitignore`).
