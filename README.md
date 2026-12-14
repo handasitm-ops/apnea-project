@@ -24,8 +24,8 @@
 |---------|---------|
 | VDD     | 3.3V    |
 | GND     | GND     |
-| SCK     | GPIO 14 |
-| WS      | GPIO 15 |
+| SCK     | GPIO 33 |
+| WS      | GPIO 25 |
 | SD      | GPIO 32 |
 | L/R     | GND     |
 
