@@ -5,7 +5,7 @@
  * The PC (apnea_monitor_2.py) does the detection and sends back "LED on / off".
  *
  * Wiring:
- *   INMP441 : VDD->3.3V  GND->GND  SCK->GPIO14  WS->GPIO15  SD->GPIO32  L/R->GND
+ *   INMP441 : VDD->3.3V  GND->GND  SCK->GPIO33  WS->GPIO25  SD->GPIO32  L/R->GND
  *   MAX3010x: VIN->3.3V  GND->GND  SDA->GPIO21  SCL->GPIO22
  *   Alarm   : GPIO13 -> 330 ohm resistor -> LED (long leg first) -> GND
  *             GPIO2 follows GPIO13 (built-in LED on most ESP32 DevKit boards)
@@ -25,8 +25,8 @@
 #include "MAX30105.h"
 
 #define I2S_PORT      I2S_NUM_0
-#define PIN_SCK       14
-#define PIN_WS        15
+#define PIN_SCK       33
+#define PIN_WS        25
 #define PIN_SD        32
 #define PIN_SDA       21
 #define PIN_SCL       22
@@ -40,7 +40,7 @@
 #define ALARM_TIMEOUT 5000         // LED goes off if the PC is silent this long [ms]
 #define PPG_RETRY     5000         // look for a missing sensor this often [ms]
 
-static int32_t raw[BLOCK];
+static int32_t raw[2 * BLOCK];     // both I2S slots, interleaved
 static int16_t pcm[BLOCK];
 static MAX30105 ppg;
 static bool ppgOk = false;
@@ -52,7 +52,9 @@ void setupI2S() {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),
     .sample_rate = SAMPLE_RATE,
     .bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT,
-    .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,
+    // Read both slots: on some cores ONLY_LEFT actually returns the empty slot.
+    // sendAudio() picks the slot that carries the microphone.
+    .channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT,
     .communication_format = I2S_COMM_FORMAT_STAND_I2S,
     .intr_alloc_flags = ESP_INTR_FLAG_LEVEL1,
     .dma_buf_count = 8,
@@ -100,13 +102,23 @@ void setup() {
 void sendAudio() {
   size_t bytesRead = 0;
   i2s_read(I2S_PORT, raw, sizeof(raw), &bytesRead, portMAX_DELAY);
-  int n = bytesRead / sizeof(int32_t);
+  int n = bytesRead / (2 * sizeof(int32_t));   // mono samples (frames)
   if (n <= 0) return;
+
+  // The mic drives only one slot; the other reads 0. Use the one with signal.
+  static int slot = 0;
+  uint32_t e0 = 0, e1 = 0;
+  for (int i = 0; i < n; i++) {
+    e0 |= (uint32_t)raw[2 * i];
+    e1 |= (uint32_t)raw[2 * i + 1];
+  }
+  if (e0 && !e1) slot = 0;
+  else if (e1 && !e0) slot = 1;
 
   // Remove DC offset with a simple high-pass (INMP441 has a small DC bias)
   static float dc = 0;
   for (int i = 0; i < n; i++) {
-    float s = (float)(raw[i] >> GAIN_SHIFT);
+    float s = (float)(raw[2 * i + slot] >> GAIN_SHIFT);
     dc = 0.999f * dc + 0.001f * s;
     float v = s - dc;
     if (v > 32767) v = 32767;

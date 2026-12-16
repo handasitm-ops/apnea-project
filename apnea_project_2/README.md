@@ -79,7 +79,7 @@ flowchart TB
 | רכיב | פין | ESP32 |
 | --- | --- | --- |
 | INMP441 | VDD / GND | 3.3V / GND |
-| INMP441 | SCK / WS / SD | GPIO 14 / 15 / 32 |
+| INMP441 | SCK / WS / SD | GPIO 33 / 25 / 32 |
 | INMP441 | L/R | GND |
 | MAX30105 | VIN / GND | 3.3V / GND |
 | MAX30105 | SDA / SCL | GPIO 21 / 22 |
@@ -95,10 +95,10 @@ flowchart TB
 1. **בדיקה בלי חומרה:**
    `..\.venv\Scripts\python.exe simulate_night.py`
 2. **העלאת הקושחה:** פותחים את `esp32_apnea_2.ino` ב-Arduino IDE, בוחרים את הלוח ומעלים. נדרשת הספרייה "SparkFun MAX3010x Pulse and Proximity Sensor Library". בסיום סוגרים את ה-Serial Monitor.
-3. **בדיקת הלד** (להחליף את `COM5` ביציאה שלכם):
-   `..\.venv\Scripts\python.exe apnea_monitor_2.py --port COM5 --led-test`
+3. **בדיקת הלד** (להחליף את `COM3` ביציאה שלכם):
+   `..\.venv\Scripts\python.exe apnea_monitor_2.py --port COM3 --led-test`
 4. **מדידה:**
-   `..\.venv\Scripts\python.exe apnea_monitor_2.py --port COM5 --out results_night1`
+   `..\.venv\Scripts\python.exe apnea_monitor_2.py --port COM3 --out results_night1`
 
 עוצרים עם Ctrl+C. בתיקיית התוצאות: `combined_plot.png`, `summary.txt`, `oxygen_drops.csv`, `spo2.csv` והקלטות גולמיות. אפשר לנתח הקלטה שוב עם ספים אחרים:
 `..\.venv\Scripts\python.exe apnea_monitor_2.py --replay results_night1 --limit 88 --out results_again`

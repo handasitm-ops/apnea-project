@@ -2,8 +2,8 @@
 """
 apnea_monitor_2.py - Apnea Project 2: microphone + pulse oximeter + alarm LED.
 
-  python apnea_monitor_2.py --port COM5 --out results_night1   # live (Ctrl+C to stop)
-  python apnea_monitor_2.py --port COM5 --led-test             # is the LED connected?
+  python apnea_monitor_2.py --port COM3 --out results_night1   # live (Ctrl+C to stop)
+  python apnea_monitor_2.py --port COM3 --led-test             # is the LED connected?
   python apnea_monitor_2.py --replay sim_night --out results_sim   # recorded night
 
 The LED lights when a breathing pause AND a dangerous oxygen drop happen together
@@ -255,7 +255,7 @@ def run_replay(a):
 def main():
     p = argparse.ArgumentParser(description="Apnea Project 2 (school project)")
     g = p.add_mutually_exclusive_group(required=True)
-    g.add_argument("--port", help="serial port of the ESP32, e.g. COM5")
+    g.add_argument("--port", help="serial port of the ESP32, e.g. COM3")
     g.add_argument("--replay", help="folder with recording.wav and ppg.csv")
     p.add_argument("--led-test", action="store_true", help="with --port: blink the LED and exit")
     p.add_argument("--out", default="results", help="output folder")
