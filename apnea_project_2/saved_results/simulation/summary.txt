@@ -1,0 +1,16 @@
+hours_analysed: 0.17
+sound_events: 121
+snore_events: 120
+snore_share: 0.99
+pauses_total: 6
+suspected_apneas: 6
+acoustic_apnea_index_per_hour: 36.0
+index_category: severe range (>=30/h)
+longest_pause_s: 30.4
+oximeter_minutes_valid: 8.9
+spo2_median: 96.9
+spo2_lowest: 83.6
+dangerous_oxygen_drops: 5
+confirmed_events_pause_plus_drop: 4
+
+Estimate for a school project. Not a medical diagnosis.

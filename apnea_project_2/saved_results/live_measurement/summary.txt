@@ -1,0 +1,16 @@
+hours_analysed: 0.02
+sound_events: 19
+snore_events: 15
+snore_share: 0.79
+pauses_total: 0
+suspected_apneas: 0
+acoustic_apnea_index_per_hour: 0.0
+index_category: normal range (<5/h)
+longest_pause_s: 0
+oximeter_minutes_valid: 0.0
+spo2_median: no data
+spo2_lowest: no data
+dangerous_oxygen_drops: 0
+confirmed_events_pause_plus_drop: 0
+
+Estimate for a school project. Not a medical diagnosis.
