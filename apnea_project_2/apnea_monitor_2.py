@@ -137,12 +137,18 @@ class Monitor:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from matplotlib.lines import Line2D
+        from matplotlib.patches import Patch
         fig, (a1, a2) = plt.subplots(2, 1, figsize=(14, 7), sharex=True)
         a1.plot(np.array(self.an.env_t) / 60, self.an.env_db, lw=0.4, color="#4a6fa5")
         for p in self.an.apneas:
             a1.axvspan(p["start"] / 60, p["end"] / 60, color="#f0ad4e", alpha=0.35)
         a1.set_ylabel("loudness [dBFS]")
-        a1.set_title("Microphone (orange = breathing pause)")
+        a1.set_title("Microphone")
+        a1.legend(handles=[
+            Line2D([], [], color="#4a6fa5", label="sound loudness (each peak = a breath or another sound)"),
+            Patch(color="#f0ad4e", alpha=0.35, label="breathing pause (10 s or more)")],
+            loc="upper left", bbox_to_anchor=(0, -0.04), ncol=2, frameon=False)
         rs = self.ox.readings
         a2.plot([r["t"] / 60 for r in rs],
                 [np.nan if r["spo2"] is None else r["spo2"] for r in rs], color="#4a6fa5")
@@ -156,7 +162,12 @@ class Monitor:
                 on = None
         a2.set_ylabel("SpO2 [%]")
         a2.set_xlabel("time (minutes)")
-        a2.set_title(f"Oximeter (red = alarm LED on, dashed = {self.fusion.limit:g}% limit)")
+        a2.set_title("Oximeter")
+        a2.legend(handles=[
+            Line2D([], [], color="#4a6fa5", label="blood oxygen, SpO2 (gap = no valid measurement)"),
+            Line2D([], [], color="#888", ls="--", lw=1, label=f"danger limit ({self.fusion.limit:g}%)"),
+            Patch(color="#d9534f", alpha=0.35, label="alarm LED on (pause + oxygen drop)")],
+            loc="upper left", bbox_to_anchor=(0, -0.14), ncol=3, frameon=False)
         fig.tight_layout()
         fig.savefig(path, dpi=130)
         plt.close(fig)
